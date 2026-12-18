@@ -1,0 +1,40 @@
+name: fetch-rta-images
+# Тегли картинките от официалния масив на ИААА (кат. C, 01.12.2026) в V3/assets/,
+# свива ги до 64-цветен PNG и ги commit-ва. Пуска се ръчно (workflow_dispatch).
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Download
+        run: |
+          set -e
+          mkdir -p V3/assets
+          BASE='https://public-eis.rta.government.bg/exam-questions/11_C_%D1%81_%D0%BF%D1%80%D0%B0%D0%B2%D0%BE%D1%81%D0%BF%D0%BE%D1%81%D0%BE%D0%B1%D0%BD%D0%BE%D1%81%D1%82_%D0%B7%D0%B0_%D0%BA%D0%B0%D1%82%D0%B5%D0%B3%D0%BE%D1%80%D0%B8%D1%8F_%D0%92_B78_01.12.2026/assets'
+          for k in 1123559057 1123828423 1123828425 1123828427 1123828429 1123828434 1123828547 1123828549 1123828551 126264836 126264837 126264838 126264839 126265214 126265215 126265216 126265217 126265543 126265544 126265545 126265546 126266424 126266425 126266426 126266427 126266855 126266856 126266857 126266858 126266969 126266970 126266971 126266972 126267282 126267283 126267284 126267285 966664 966712 966916 966969 967025 968557 968603 968647 968739 968829; do
+            curl -fsSL --retry 4 --retry-delay 3 -o "V3/assets/$k.png" "$BASE/$k.png"
+          done
+          ls V3/assets | wc -l
+      - name: Shrink to 64-colour PNG
+        run: |
+          pip install --quiet pillow
+          python - <<'PY'
+          import glob
+          from PIL import Image
+          for f in glob.glob('V3/assets/*.png'):
+              Image.open(f).convert('RGBA').quantize(64, method=Image.Quantize.FASTOCTREE).save(f, optimize=True)
+          PY
+          du -sh V3/assets
+      - name: Commit
+        run: |
+          git config user.name "ccat-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add V3/assets
+          git diff --cached --quiet && echo "nothing new" || git commit -m "V3: картинки от официалния масив на ИААА (47 PNG)"
+          git push
