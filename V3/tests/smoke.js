@@ -28,7 +28,7 @@ run('save()');assert.ok(storage.get('ccat_v3'),'writes ccat_v3');
 assert.equal(JSON.parse(storage.get('ccat_v2')).ans[40].bad,2,'v2 data untouched');
 
 // 2. Банка въпроси
-const n=run('QB.length');assert.equal(n,67);
+const n=run('QB.length');assert.equal(n,68);
 const no=run('QO.length');assert.equal(no,635,'official bank');
 assert.equal(run('BYID.size'),n+no,'unique ids across own + official');
 assert.ok(run('ALL.every(q=>ansSet(q).length>0&&ansSet(q).every(i=>Number.isInteger(i)&&i>=0&&i<q.a.length))'),'answer indexes valid');
@@ -39,6 +39,12 @@ const imgKeys=JSON.parse(run('JSON.stringify([...new Set(QO.flatMap(q=>[q.img,..
 assert.equal(imgKeys.length,47,'47 official images');
 for(const k of imgKeys)assert.ok(fs.existsSync(path.join(__dirname,'..','assets',k+'.png')),'missing assets/'+k+'.png');
 assert.ok(run('QO.every(q=>!q.ai||q.ai.length===q.a.length)'),'picture answers complete');
+const ownImg=JSON.parse(run('JSON.stringify(QB.filter(q=>q.img&&!String(q.img).startsWith("<svg")).map(q=>q.img))'));
+assert.ok(ownImg.length>=7,'own sign questions use official images');
+for(const k of ownImg)assert.ok(fs.existsSync(path.join(__dirname,'..','assets',k+'.png')),'own image missing '+k);
+run("switchMode('train')");assert.match(element('train-box').innerHTML,/Кажи отговора на глас/,'hint on first question');
+run('trNav(1)');assert.doesNotMatch(element('train-box').innerHTML,/Кажи отговора на глас/,'no hint after first');assert.match(element('train-box').innerHTML,/Покажи отговорите/);
+run("setSrc('off')");
 assert.ok(src('sw.js').includes("'./assets/"+imgKeys[0]+".png'"),'images precached for offline');
 assert.equal(run('JSON.stringify(QO.filter(q=>q.n).map(q=>q.id))'),'[6786,6877]','28-day notes');
 assert.equal(run('ansSet(byId(11663)).map(i=>byId(11663).a[i]).join()'),'безсрочно','official: psych fitness');
