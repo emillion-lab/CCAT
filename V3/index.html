@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="bg">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#132b35">
+  <meta name="description" content="CCAT — интерактивно обучение за категория C: наръчник, активно припомняне, казуси, преговор и тренировъчен изпит.">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <title>CCAT 3 · Академия за категория C</title>
+</head>
+<body>
+<a href="#main" class="skip-link">Към съдържанието</a>
+<div class="app-shell">
+<header class="topbar">
+  <a class="brand" href="./index.html" aria-label="CCAT начало"><span class="brand-mark" aria-hidden="true">C<span class="brand-dot">.</span></span><span><strong>CCAT<span class="version"> / 03</span></strong><small>Truck learning studio</small></span></a>
+  <span class="status-chip"><span class="status-dot"></span> Учиш със собствено темпо</span>
+</header>
+<main id="main">
+  <section class="hero" aria-label="Въведение">
+    <div class="hero-copy">
+      <span class="eyebrow"><span class="eyebrow-line"></span> ТВОЯТ УЧЕБЕН КОКПИТ</span>
+      <h1>Карай с <em>разбиране.</em><br>Не наизуст.</h1>
+      <p>Правила, визуални подсказки и практика за категория C. Спомни си правилото, преди да видиш отговорите.</p>
+      <div class="hero-meta"><span>✦ <b id="qcount">—</b> учебни въпроса</span><span>◷ 30 въпроса · праг 57/66 т.</span><span>◎ Прогрес на устройството</span></div>
+    </div>
+    <div class="hero-visual" aria-hidden="true">
+      <svg viewBox="0 0 470 285" role="img" xmlns="http://www.w3.org/2000/svg">
+        <defs><linearGradient id="cab" x1="0" x2="1"><stop stop-color="#fbbf63"/><stop offset="1" stop-color="#e78c37"/></linearGradient><linearGradient id="box" x1="0" x2="1"><stop stop-color="#f5f6ef"/><stop offset="1" stop-color="#b9d3cc"/></linearGradient></defs>
+        <circle cx="302" cy="118" r="109" fill="#1b4650"/><circle cx="302" cy="118" r="82" fill="none" stroke="#3c7274" stroke-width="1.5" stroke-dasharray="5 8"/>
+        <path d="M14 240 H445" stroke="#76a7a0" stroke-width="3" stroke-linecap="round"/><path d="M35 249 H120 M162 249 H248 M297 249 H412" stroke="#f4c479" stroke-width="3" stroke-dasharray="18 12"/>
+        <rect x="52" y="102" width="223" height="112" rx="9" fill="url(#box)"/><rect x="60" y="110" width="208" height="84" rx="4" fill="#d9e7e1"/><path d="M81 132 H245" stroke="#b4c9c1" stroke-width="2"/><path d="M81 149 H222" stroke="#b4c9c1" stroke-width="2"/>
+        <path d="M275 135 H333 Q346 135 354 147 L384 183 V211 H275 Z" fill="url(#cab)"/><path d="M349 151 L377 184 H318 V151 Z" fill="#163844"/><path d="M326 159 V177 H359" fill="none" stroke="#6b9c9b" stroke-width="1.5"/>
+        <path d="M43 210 H394 V223 H43 Z" fill="#122d37"/><rect x="51" y="218" width="355" height="8" rx="4" fill="#32525a"/><rect x="365" y="200" width="24" height="7" rx="2" fill="#f2dba1"/>
+        <g fill="#152b33"><circle cx="105" cy="222" r="25"/><circle cx="250" cy="222" r="25"/><circle cx="343" cy="222" r="25"/></g><g fill="#bcd6ce"><circle cx="105" cy="222" r="12"/><circle cx="250" cy="222" r="12"/><circle cx="343" cy="222" r="12"/></g><g fill="#52777a"><circle cx="105" cy="222" r="5"/><circle cx="250" cy="222" r="5"/><circle cx="343" cy="222" r="5"/></g>
+        <rect x="34" y="55" width="100" height="39" rx="10" fill="#fff9eb"/><text x="84" y="80" text-anchor="middle" font-size="15" font-weight="800" fill="#1d3b43">9ч / 10ч</text><path d="M132 76 L153 105" stroke="#fff9eb" stroke-width="2"/>
+        <rect x="343" y="39" width="94" height="44" rx="11" fill="#b6e7cf"/><text x="390" y="67" text-anchor="middle" font-size="16" font-weight="800" fill="#123b36">56 / 90</text><path d="M370 84 L351 110" stroke="#b6e7cf" stroke-width="2"/>
+        <circle cx="415" cy="156" r="24" fill="#e8f4ed"/><circle cx="415" cy="156" r="18" fill="none" stroke="#e36e4e" stroke-width="5"/><text x="415" y="163" text-anchor="middle" font-size="19" font-weight="800" fill="#233e43">C</text>
+      </svg>
+      <span class="visual-caption">ПЪТЯТ КЪМ УВЕРЕНОСТТА / 001</span>
+    </div>
+  </section>
+  <nav class="mode-switcher" aria-label="Режими за учене">
+    <button type="button" class="mode-btn active" data-mode="handbook" aria-current="page"><span class="nav-icon">▦</span> Наръчник</button>
+    <button type="button" class="mode-btn" data-mode="train"><span class="nav-icon">◎</span> Тренировка</button>
+    <button type="button" class="mode-btn" data-mode="cases"><span class="nav-icon">↗</span> Казуси</button>
+    <button type="button" class="mode-btn" data-mode="exam"><span class="nav-icon">◷</span> Изпит</button>
+    <button type="button" class="mode-btn" data-mode="mist"><span class="nav-icon">↺</span> Преговор</button>
+    <button type="button" class="mode-btn" data-mode="stats"><span class="nav-icon">▥</span> Прогрес</button>
+  </nav>
+  <div id="notice" class="notice" role="note"><strong>Важно:</strong> CCAT е неофициален учебен инструмент. Схемите са илюстративни; въпросите не са официалният масив на ИААА. Числата, които не са потвърдени в нормативен текст, са отбелязани с ⚠ непроверено и не влизат в теста. Данни към 12/2026.</div>
+  <section id="handbook-section" class="content-section active" aria-label="Наръчник"><div id="handbook"></div></section>
+  <section id="train-section" class="content-section" aria-label="Тренировка">
+    <div class="section-heading"><div><span class="kicker">ПРАКТИКА / 01</span><h2>Учи с припомняне</h2><p>Първо формулирай отговора наум. После разкрий вариантите.</p></div><label class="toggle"><input type="checkbox" id="recall-toggle" checked><span>Първо без подсказки</span></label></div>
+    <div id="train-filters" class="filter-row" aria-label="Филтър по тема"></div>
+    <div class="progress-strip"><span id="train-prog"></span><span id="train-remaining"></span></div>
+    <div class="progress-track"><span id="train-bar"></span></div>
+    <div id="train-box"></div>
+    <div class="nav-buttons"><button type="button" class="nav-btn btn-prev" id="train-prev">← Предишен</button><button type="button" class="nav-btn btn-next" id="train-next">Следващ →</button></div>
+  </section>
+  <section id="cases-section" class="content-section" aria-label="Казуси"><div id="cases-box"></div></section>
+  <section id="exam-section" class="content-section" aria-label="Тренировъчен изпит"><div id="exam-box"></div></section>
+  <section id="mist-section" class="content-section" aria-label="Преговор"><div id="mist-box"></div></section>
+  <section id="stats-section" class="content-section" aria-label="Прогрес"><div id="stats-box"></div></section>
+  <footer><span>CCAT / VERSION 03 · <a href="../">стара v2</a></span> <span>УЧЕНЕ С МИСЪЛ · ДАННИТЕ СЕ ПАЗЯТ ЛОКАЛНО</span></footer>
+</main>
+</div>
+<script src="data1.js"></script>
+<script src="data2.js"></script>
+<script src="handbook.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
