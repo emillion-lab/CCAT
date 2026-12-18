@@ -17,7 +17,7 @@ function switchMode(m,btn){
   document.querySelectorAll('.content-section').forEach(s=>s.classList.remove('active'));
   document.getElementById(m+'-section').classList.add('active');
   if(m==='train'){buildOrder();renderTrain()}
-  if(m==='exam')renderExamHome();
+  if(m==='exam'){exam?renderExamQ():renderExamHome()}
   if(m==='mist')renderMistHome();
   if(m==='stats')renderStats();
 }
@@ -50,7 +50,7 @@ function pick(ctx,id,i){
   const q=byId(id),ok=i===q.c;
   if(ctx==='train'){
     const r=rec(id);r.last=i;r.lastId=id;
-    if(ok){r.ok++;r.box=Math.min(3,(r.box||0)+1);r.due=Date.now()+[0,864e5,3*864e5,7*864e5][r.box]}
+    if(ok){r.ok++;r.box=Math.min(4,(r.box||0)+1);r.due=Date.now()+[0,864e5,3*864e5,7*864e5,0][r.box]}
     else{r.bad++;r.box=1;r.due=Date.now()}
     save();renderTrain();
   }else if(ctx==='exam'){examPick(id,i)}
@@ -79,7 +79,7 @@ function examTick(){
 }
 function renderExamQ(){
   const q=byId(exam.qs[exam.i]);
-  const a=q.a.map((t,i)=>`<button class="answer-btn ${exam.picks[q.id]===i?'correct':''}" onclick="examPick(${q.id},${i})">${String.fromCharCode(65+i)}. ${esc(t)}</button>`).join('');
+  const a=q.a.map((t,i)=>`<button class="answer-btn ${exam.picks[q.id]===i?'selected':''}" onclick="examPick(${q.id},${i})">${String.fromCharCode(65+i)}. ${esc(t)}</button>`).join('');
   document.getElementById('exam-box').innerHTML=`<div class="score-display">Въпрос ${exam.i+1}/${EXAM_N} · оставащо време: <strong id="exam-time">--:--</strong></div><div class="question-card">${q.img?`<div class="question-image">${q.img}</div>`:''}<div class="question-text">${esc(q.q)}</div><div class="answers">${a}</div></div><div class="nav-buttons"><button class="nav-btn btn-prev" onclick="examNav(-1)">⬅️</button><button class="nav-btn btn-next" onclick="${exam.i===EXAM_N-1?'finishExam()':'examNav(1)'}">${exam.i===EXAM_N-1?'✅ Предай':'➡️'}</button></div>`;
   examTick();
 }
@@ -97,7 +97,7 @@ function finishExam(){
 }
 
 // ---------- ГРЕШКИ (Leitner) ----------
-function dueList(){const n=Date.now();return QB.filter(q=>{const r=S.ans[q.id];return r&&r.bad>0&&(r.box||0)<3&&(r.due||0)<=n}).map(q=>q.id)}
+function dueList(){const n=Date.now();return QB.filter(q=>{const r=S.ans[q.id];return r&&r.bad>0&&(r.box||0)<4&&(r.due||0)<=n}).map(q=>q.id)}
 function renderMistHome(){
   mist=dueList();mistIdx=0;
   const box=document.getElementById('mist-box');
@@ -111,7 +111,7 @@ function renderMistQ(){
 }
 function mistPick(id,i,ok){
   const q=byId(id),r=rec(id);
-  if(ok){r.ok++;r.box=Math.min(3,(r.box||0)+1);r.due=Date.now()+[0,864e5,3*864e5,7*864e5][r.box]}
+  if(ok){r.ok++;r.box=Math.min(4,(r.box||0)+1);r.due=Date.now()+[0,864e5,3*864e5,7*864e5,0][r.box]}
   else{r.bad++;r.box=1;r.due=Date.now()+864e5}
   save();
   document.getElementById('mist-box').innerHTML=`<div class="score-display">Преговор ${mistIdx+1}/${mist.length}</div>`+qCard(q,'rev',{pick:i})+`<div class="nav-buttons"><button class="nav-btn btn-next" onclick="mistIdx++;renderMistQ()">Следващ ➡️</button></div>`;
