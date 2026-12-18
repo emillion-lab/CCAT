@@ -48,7 +48,7 @@ function registerAnswer(id,correct,source){
   save();
 }
 
-let mode='handbook',src='off',filter='all',mixed=false,trOrder=[],trIdx=0,training={},drafts={},
+let recallHintId=null,mode='handbook',src='off',filter='all',mixed=false,trOrder=[],trIdx=0,training={},drafts={},
     mist=[],mistIdx=0,mistAnswer=null,exam=null,examTimer=null,resultPending=false;
 
 function switchMode(m){
@@ -131,8 +131,9 @@ function renderTrain(){
   if(!q){el('train-box').innerHTML='<div class="section">Няма въпроси.</div>';el('train-prog').textContent='—';el('train-remaining').textContent='';return;}
   const st=training[q.id]||{},answered=st.pick!==undefined;
   const recall=el('recall-toggle').checked&&!st.revealed&&!answered;
+  if(recall&&recallHintId===null)recallHintId=q.id; // подсказката излиза само на първия въпрос
   el('train-box').innerHTML=recall
-    ?qCard(q,'train',null,false).replace(/<\/article>$/,`<div class="recall-prompt"><p>Кажи отговора на глас или го формулирай наум. Когато си готов, отвори вариантите.</p><button type="button" class="restart-btn" onclick="revealTrain(${q.id})">Покажи отговорите →</button></div></article>`)
+    ?qCard(q,'train',null,false).replace(/<\/article>$/,`<div class="recall-prompt">${q.id===recallHintId?'<p>Кажи отговора на глас или го формулирай наум. Когато си готов, отвори вариантите.</p>':''}<button type="button" class="restart-btn" onclick="revealTrain(${q.id})">Покажи отговорите →</button></div></article>`)
     :qCard(q,'train',answered?st.pick:null);
   const done=trOrder.filter(id=>{const r=S.ans[id];return r&&(r.ok||r.bad);}).length;
   el('train-prog').textContent=`Въпрос ${trIdx+1} от ${trOrder.length}`;
