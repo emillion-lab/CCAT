@@ -11,8 +11,19 @@ const HANDBOOK = `
     <tr><td>Верни отговори</td><td>1, 2 или 3 от 2–4 варианта; броят е посочен на въпроса</td></tr>
     <tr><td>Кога се брои</td><td><strong>само ако са отбелязани ВСИЧКИ верни и нито един грешен</strong></td></tr>
   </table>
+  <h3>Откъде идват 30-те въпроса (Таблица 16)</h3>
+  <table class="table">
+    <tr><th>Раздел от програмата „Превоз на товари“</th><th>В изпита</th><th>В масива</th></tr>
+    <tr><td>Р1. Агрегати и системи на автомобила</td><td>2</td><td>242</td></tr>
+    <tr><td><strong>Р2. Техническа изправност</strong></td><td><strong>13</strong></td><td>85</td></tr>
+    <tr><td><strong>Р3. Документи, време за управление и почивки</strong></td><td><strong>10</strong></td><td>158</td></tr>
+    <tr><td>Р4. Видове товари</td><td>2</td><td>64</td></tr>
+    <tr><td>Р5. Маси, габарити, видимост</td><td>2</td><td>67</td></tr>
+    <tr><td>Р6. ПТП и смяна на колела</td><td>1</td><td>19</td></tr>
+  </table>
+  <div class="mnemonic-box">🎯 <strong>Р2 + Р3 = 23 от 30 въпроса.</strong> Р2 има само 85 въпроса и от тях се падат 13 — най-изгодната тема за учене. Р1 е огромен (242), но дава само 2 въпроса. Скоростите и пътните знаци <strong>не са</strong> в изпита за C.</div>
   <div class="mnemonic-box">💡 57 от 66: можеш да изпуснеш най-много 9 точки — три тежки въпроса по 3 т. Многоотговорните въпроси са капанът: един пропуснат верен = нула точки.</div>
-  <p class="diagram-note">Източник: Методика на ИААА за провеждане на изпитите (проект), т. 1.4 и 2.6. Времето за решаване не е потвърдено — тук тренираш с 30 мин.</p>
+  <p class="diagram-note">Източници: Методика на ИААА (проект), т. 1.4, 2.6 и Таблица 16; официален масив за кат. C с правоспособност В/B78, 01.12.2026. Времето за решаване не е потвърдено — тук тренираш с 30 мин.</p>
 </div>
 
 <div class="section">
@@ -33,7 +44,7 @@ const HANDBOOK = `
   <div class="signs-grid">
     <div class="speed-card"><div class="speed-number">9 / 9</div><div class="sign-title">9ч кормуване дневно ↔ 9ч намалена дневна почивка</div></div>
     <div class="speed-card"><div class="speed-number">45 / 45</div><div class="sign-title">45 МИН прекъсване ↔ 45 ЧАСА седмична почивка</div></div>
-    <div class="speed-card"><div class="speed-number">56 / 56</div><div class="sign-title">56 ЧАСА управление/седмица ↔ 56 ДНИ тахо записи</div></div>
+    <div class="speed-card"><div class="speed-number">56 / 56</div><div class="sign-title">56 ЧАСА управление/седмица ↔ 56 ДНИ тахо записи по закона (⚠ на изпита: 28!)</div></div>
     <div class="speed-card"><div class="speed-number">90 / 90</div><div class="sign-title">90 ЧАСА за 2 седмици ↔ 90 KM/H макс за камион</div></div>
   </div>
   <div class="mnemonic-box">💡 Бонус тройка: 3× намалена дневна почивка △ | компенсация до 3-тата седмица 🥉 | 3 = бронз</div>
@@ -41,13 +52,14 @@ const HANDBOOK = `
 
 <div class="section">
   <h2>🏎️ Скорости — КОРИГИРАНИ (чл. 21 ЗДвП, в сила от 07.09.2025)</h2>
+  <p class="diagram-note">Не са в теоретичния изпит за C, но ги спазваш на пътя (и на практическия изпит).</p>
   <div style="background:rgba(239,68,68,0.12);padding:15px;border-radius:10px;border-left:4px solid #ef4444;margin-bottom:15px">
     <strong>⚠️ Законът се промени!</strong> Старите стойности (90/110/120) са за категория B. Камионът C спира на <strong style="color:#ef4444">90</strong>.
   </div>
   <table class="table">
     <tr><th>Категория</th><th>Населено</th><th>Извън</th><th>Магистрала</th><th>Скоростен</th></tr>
     <tr><td><strong style="color:#10b981">C и CE</strong> 🚛</td><td>50</td><td><strong>80</strong></td><td><strong>90</strong></td><td><strong>90</strong></td></tr>
-    <tr><td>C1 и C1E (до 7.5т) <span class="warn-inline">⚠ непроверено</span></td><td>50</td><td>80</td><td>100?</td><td>100?</td></tr>
+    <tr><td>C1 и C1E (до 7.5т)</td><td>50</td><td>80</td><td>100</td><td>100</td></tr>
     <tr><td>B (за сравнение)</td><td>50</td><td>90</td><td>140</td><td>120</td></tr>
   </table>
   <div class="mnemonic-box">💡 C/CE: <strong>50-80-90-90</strong> — "осем преди двете деветки". СЕ = <strong>С</strong>коростен = <strong>Е</strong>днакво с магистралата.</div>
@@ -77,7 +89,7 @@ const HANDBOOK = `
   <h2>📟 Тахограф</h2>
   <table class="table">
     <tr><th>Правило</th><th>Стойност</th><th>💡</th></tr>
-    <tr><td>Записи при проверка</td><td><strong>текущ ден + 56 дни</strong></td><td>от 31.12.2024 (беше 28!)</td></tr>
+    <tr><td>Записи при проверка</td><td><strong>закон: текущ ден + 56 дни</strong><br><span class="warn-inline">⚠ на изпита: 28</span></td><td>масивът на ИААА (01.12.2026) не е обновен — там верният отговор е 28</td></tr>
     <tr><td>Карта на водача</td><td><strong>5 години</strong></td><td>една ръка ✋; САМО лична</td></tr>
     <tr><td>Повредена карта</td><td><strong>заявление до 7 дни</strong></td><td>междувременно разпечатки</td></tr>
   </table>
@@ -90,7 +102,7 @@ const HANDBOOK = `
     <tr><td>Лиценз на Общността</td><td><strong>10 години</strong></td><td>десетилетие 🗓️</td></tr>
     <tr><td>Карта за квалификация</td><td><strong>5 години</strong></td><td>✋ + 35ч периодично обучение</td></tr>
     <tr><td>Карта за тахограф</td><td><strong>5 години</strong></td><td>също ✋</td></tr>
-    <tr><td>Психологическа годност <span class="warn-inline">⚠ непроверено</span></td><td><strong>?</strong></td><td>През 2022 г. има ПРОЕКТ да стане безсрочна за обществен превоз; не е потвърдено, че е прието</td></tr>
+    <tr><td>Психологическа годност</td><td><strong>БЕЗСРОЧНА</strong></td><td>за обществен превоз на товари — официален масив ИААА</td></tr>
   </table>
 </div>
 
