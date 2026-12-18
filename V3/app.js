@@ -16,12 +16,18 @@ let S={ans:{},exams:[],cases:{}};
 })();
 function save(){try{localStorage.setItem(LS,JSON.stringify(S));}catch(_){}}
 
-const TYPES={SIGNS:'Знаци и табели',SPEED:'Скорости',TIME:'Време на управление',TACHO:'Тахограф',DOCS:'Документи',CARGO:'Товари'};
-const SHORT={SIGNS:'Знаци',SPEED:'Скорости',TIME:'Почивки',TACHO:'Тахограф',DOCS:'Документи',CARGO:'Товар'};
+// Официален масив (QO, раздели R1–R6 по Таблица 16) + учебните въпроси на CCAT (QB).
+const OFF={R1:'Р1 · Агрегати и системи',R2:'Р2 · Техническа изправност',R3:'Р3 · Документи и време за управление',R4:'Р4 · Видове товари',R5:'Р5 · Маси, габарити, видимост',R6:'Р6 · ПТП и смяна на колела'};
+const OWN={SIGNS:'Знаци и табели',SPEED:'Скорости',TIME:'Време на управление',TACHO:'Тахограф',DOCS:'Документи',CARGO:'Товари'};
+const TYPES={...OFF,...OWN};
+const SHORT={R1:'Р1 Агрегати',R2:'Р2 Изправност',R3:'Р3 Документи/време',R4:'Р4 Товари',R5:'Р5 Габарити',R6:'Р6 ПТП',SIGNS:'Знаци',SPEED:'Скорости',TIME:'Почивки',TACHO:'Тахограф',DOCS:'Документи',CARGO:'Товар'};
+const DIST={R1:2,R2:13,R3:10,R4:2,R5:2,R6:1}; // брой въпроси в изпита по Таблица 16
+const QOFF=typeof QO!=='undefined'?QO:[], ALL=QB.concat(QOFF), BYID=new Map(ALL.map(q=>[q.id,q]));
+const isOff=q=>q.t in OFF;
 const DAY=864e5, INTERVALS=[0,DAY,3*DAY,7*DAY,14*DAY], MASTER=5; // 5 поредни верни = усвоен
 const EXAM_N=30, EXAM_MIN=30, EXAM_MAX=66, EXAM_PASS=57;
 
-const byId=id=>QB.find(q=>q.id===id);
+const byId=id=>BYID.get(id);
 const el=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
@@ -42,7 +48,7 @@ function registerAnswer(id,correct,source){
   save();
 }
 
-let mode='handbook',filter='all',trOrder=[],trIdx=0,training={},drafts={},
+let mode='handbook',src='off',filter='all',mixed=false,trOrder=[],trIdx=0,training={},drafts={},
     mist=[],mistIdx=0,mistAnswer=null,exam=null,examTimer=null,resultPending=false;
 
 function switchMode(m){
@@ -58,23 +64,32 @@ function switchMode(m){
 
 // ---------- КАРТА НА ВЪПРОС ----------
 const dKey=(ctx,id)=>ctx+':'+id;
+const imgSrc=k=>k?'assets/'+k+'.png':''; // картинките от официалния масив, V3/assets/
+function qImage(q){
+  if(!q.img)return '';
+  if(String(q.img).startsWith('<svg'))return `<div class="question-image">${q.img}</div><p class="diagram-note">Схематично изображение за упражнение, не официален образец.</p>`;
+  return `<div class="question-image"><img src="${imgSrc(q.img)}" alt="Изображение към въпроса" loading="lazy"></div><p class="diagram-note">Изображение от официалния масив на ИААА.</p>`;
+}
+const ansHTML=(q,i,text)=>q.ai?`<img class="answer-img" src="${imgSrc(q.ai[i])}" alt="${esc(text)}" loading="lazy">`:`<span>${esc(text)}</span>`;
+const srcTag=q=>isOff(q)?`<span class="question-tag off">ИААА №${q.id}</span>`:'<span class="question-tag own">учебен CCAT</span>';
 function qCard(q,ctx,answer=null,showChoices=true){
   const locked=answer!==null,multi=isMulti(q),correct=ansSet(q),picked=asArr(answer),draft=drafts[dKey(ctx,q.id)]||[];
-  const tags=(q.u?'<span class="question-tag warn" title="Числото не е потвърдено в официален източник">⚠ непроверено</span>':'')+
-             (multi?`<span class="question-tag multi">${correct.length} верни · ${qPts(q)} т.</span>`:'');
+  const tags=srcTag(q)+(q.u?'<span class="question-tag warn" title="Числото не е потвърдено в официален източник">⚠ непроверено</span>':'')+
+             `<span class="question-tag multi">${correct.length} ${correct.length>1?'верни':'верен'} · ${qPts(q)} т.</span>`;
   let options='';
   if(showChoices){
     options=`<div class="answers" role="group" aria-label="Възможни отговори">${q.a.map((text,i)=>{
       let st='';
       if(locked)st=correct.includes(i)?' correct':picked.includes(i)?' wrong':' disabled';
       else if(multi&&draft.includes(i))st=' selected';
-      return `<button type="button" class="answer-btn${st}" ${locked?'disabled':''} ${multi&&!locked?`aria-pressed="${draft.includes(i)}"`:''} onclick="pick('${ctx}',${q.id},${i})"><span class="answer-letter">${String.fromCharCode(65+i)}</span><span>${esc(text)}</span></button>`;
+      return `<button type="button" class="answer-btn${st}" ${locked?'disabled':''} ${multi&&!locked?`aria-pressed="${draft.includes(i)}"`:''} onclick="pick('${ctx}',${q.id},${i})"><span class="answer-letter">${String.fromCharCode(65+i)}</span>${ansHTML(q,i,text)}</button>`;
     }).join('')}</div>`;
     if(multi&&!locked)options+=`<div class="inline-actions"><button type="button" class="restart-btn" ${draft.length?'':'disabled'} onclick="submitDraft('${ctx}',${q.id})">Провери (${draft.length}/${correct.length}) →</button><span class="muted">Отбележи всички верни — броят им е посочен, както на изпита.</span></div>`;
   }
   const ok=locked&&isRight(q,answer);
-  const explanation=locked?`<div class="explanation" role="status"><p class="answer-status ${ok?'good':'bad'}">${ok?'✓ Правилно':picked.length?'✕ Не съвсем':'○ Без отговор'} · Верен отговор: ${letters(correct)}</p><strong>Защо?</strong> ${esc(q.e)}</div>`:'';
-  const img=q.img?`<div class="question-image">${q.img}</div><p class="diagram-note">Схематично изображение за упражнение, не официален образец.</p>`:'';
+  const why=q.e?`<strong>Защо?</strong> ${esc(q.e)}`:'<span class="muted">Отговор по официалния масив на ИААА.</span>';
+  const explanation=locked?`<div class="explanation" role="status"><p class="answer-status ${ok?'good':'bad'}">${ok?'✓ Правилно':picked.length?'✕ Не съвсем':'○ Без отговор'} · Верен отговор: ${letters(correct)}</p>${why}${q.n?`<p class="note-box">${esc(q.n)}</p>`:''}</div>`:'';
+  const img=qImage(q);
   return `<article class="question-card"><div class="question-head"><span class="question-number">Тема / ${esc(TYPES[q.t])}</span><span class="tag-row">${tags}</span></div>${img}<div class="question-text">${esc(q.q)}</div>${options}${explanation}</article>`;
 }
 function pick(ctx,id,i){
@@ -98,8 +113,19 @@ function submit(ctx,id,value){
 }
 
 // ---------- ТРЕНИРОВКА ----------
-function buildOrder(){trOrder=QB.filter(q=>filter==='all'||q.t===filter).map(q=>q.id);if(trIdx>=trOrder.length)trIdx=0;}
-function setFilter(f,btn){filter=f;trIdx=0;document.querySelectorAll('.filter-btn').forEach(b=>b.classList.toggle('active',b===btn));buildOrder();renderTrain();}
+function buildOrder(){
+  const pool=(src==='off'?QOFF:QB).filter(q=>filter==='all'||q.t===filter).map(q=>q.id);
+  trOrder=mixed?shuffle(pool):pool;if(trIdx>=trOrder.length)trIdx=0;
+}
+function renderFilters(){
+  const groups=src==='off'?OFF:OWN,base=src==='off'?QOFF:QB;
+  el('train-filters').innerHTML=`<div class="src-switch" role="group" aria-label="Източник"><button class="filter-btn ${src==='off'?'active':''}" onclick="setSrc('off')">Официални ИААА (${QOFF.length})</button><button class="filter-btn ${src==='own'?'active':''}" onclick="setSrc('own')">Учебни CCAT (${QB.length})</button><button class="filter-btn ${mixed?'active':''}" onclick="toggleMix()" aria-pressed="${mixed}">🔀 Разбъркано</button></div>`+
+    `<div class="filter-row"><button class="filter-btn ${filter==='all'?'active':''}" onclick="setFilter('all')">Всички (${base.length})</button>`+
+    Object.keys(groups).map(t=>`<button class="filter-btn ${filter===t?'active':''}" onclick="setFilter('${t}')">${esc(SHORT[t])} (${base.filter(q=>q.t===t).length})${DIST[t]?` · ${DIST[t]} в изпита`:''}</button>`).join('')+'</div>';
+}
+function setSrc(v){src=v;filter='all';trIdx=0;renderFilters();buildOrder();renderTrain();}
+function setFilter(f){filter=f;trIdx=0;renderFilters();buildOrder();renderTrain();}
+function toggleMix(){mixed=!mixed;trIdx=0;renderFilters();buildOrder();renderTrain();}
 function renderTrain(){
   const q=byId(trOrder[trIdx]);
   if(!q){el('train-box').innerHTML='<div class="section">Няма въпроси.</div>';el('train-prog').textContent='—';el('train-remaining').textContent='';return;}
@@ -119,11 +145,14 @@ function trNav(step){trIdx=Math.max(0,Math.min(trOrder.length-1,trIdx+step));ren
 
 // ---------- ТРЕНИРОВЪЧЕН ИЗПИТ ----------
 function makeExamPool(){
-  const pool=QB.filter(q=>!q.u); // непроверените не влизат в изпита
-  const groups=Object.keys(TYPES).map(t=>shuffle(pool.filter(q=>q.t===t).map(q=>q.id)));
-  const ids=[];for(let k=0;k<5;k++)for(const g of groups)if(g[k]!==undefined)ids.push(g[k]);
-  if(ids.length<EXAM_N)ids.push(...shuffle(pool.map(q=>q.id).filter(id=>!ids.includes(id))).slice(0,EXAM_N-ids.length));
-  return shuffle(ids.slice(0,EXAM_N));
+  // Като в Таблица 16: 2/13/10/2/2/1 въпроса по раздели и общо точно 66 точки.
+  const by={};for(const t in DIST)by[t]=QOFF.filter(q=>q.t===t).map(q=>q.id);
+  let ids=[];
+  for(let attempt=0;attempt<3000;attempt++){
+    ids=[];for(const t in DIST)ids.push(...shuffle(by[t].slice()).slice(0,DIST[t]));
+    if(ids.reduce((a,id)=>a+qPts(byId(id)),0)===EXAM_MAX)break;
+  }
+  return ids;
 }
 function persistExam(){if(exam)S.cur={qs:exam.qs,picks:exam.picks,i:exam.i,end:exam.end};else delete S.cur;save();}
 function stopExamTimer(){if(examTimer){clearInterval(examTimer);examTimer=null;}}
@@ -132,7 +161,7 @@ function renderExamHome(){
   const recent=S.exams.slice(-5).reverse().map(e=>{
     const res=e.pts!==undefined?`${Number(e.pts)} / ${EXAM_MAX} т. ${Number(e.pts)>=EXAM_PASS?'✅':'❌'}`:`${Number(e.pct)||0}%`;
     return `<tr><td>${new Date(e.d).toLocaleDateString('bg-BG')}</td><td>${Number(e.ok)||0} / ${Number(e.n)||30}</td><td>${res}</td></tr>`;}).join('');
-  el('exam-box').innerHTML=`<div class="section"><span class="kicker">ПРАКТИКА / 02</span><h2>Тренировъчен изпит</h2><p><strong>30 въпроса · праг 57 от 66 точки</strong> — като на изпита в ИААА. Въпросите са разпределени по теми, без обяснения до края. Тренираш с 30 минути.</p><div class="mnemonic-box">Точките тук са <strong>приблизителни</strong>: банката е учебна, не официалната. Въпрос с няколко верни се зачита само ако отбележиш всички верни и нито един грешен. Въпросите с ⚠ непроверено не влизат в теста.</div><button class="restart-btn" onclick="startExam()">Започни 30-минутен тест →</button>${recent?`<h3>Последни опити</h3><div class="table-wrap"><table class="table"><thead><tr><th>Дата</th><th>Верни</th><th>Резултат</th></tr></thead><tbody>${recent}</tbody></table></div>`:''}</div>`;
+  el('exam-box').innerHTML=`<div class="section"><span class="kicker">ПРАКТИКА / 02</span><h2>Тренировъчен изпит</h2><p><strong>30 въпроса от официалния масив на ИААА · 66 точки · праг 57</strong>. Разпределение по Таблица 16: Р1–2, Р2–13, Р3–10, Р4–2, Р5–2, Р6–1. Без обяснения до края. Тренираш с 30 минути.</p><div class="mnemonic-box">Въпрос с няколко верни се зачита само ако отбележиш <strong>всички</strong> верни и нито един грешен — както на изпита. Броят на верните е посочен на всеки въпрос.</div><button class="restart-btn" onclick="startExam()">Започни 30-минутен тест →</button>${recent?`<h3>Последни опити</h3><div class="table-wrap"><table class="table"><thead><tr><th>Дата</th><th>Верни</th><th>Резултат</th></tr></thead><tbody>${recent}</tbody></table></div>`:''}</div>`;
 }
 function startExam(){
   if(exam&&!confirm('Имаш започнат тест. Да го заменя ли с нов?'))return;
@@ -147,9 +176,9 @@ function examTick(){
 function renderExamQ(){
   if(!exam)return;
   const q=byId(exam.qs[exam.i]),sel=asArr(exam.picks[q.id]),multi=isMulti(q),last=exam.i===exam.qs.length-1;
-  const answers=q.a.map((a,i)=>`<button type="button" class="answer-btn ${sel.includes(i)?'selected':''}" aria-pressed="${sel.includes(i)}" onclick="examPick(${q.id},${i})"><span class="answer-letter">${String.fromCharCode(65+i)}</span>${esc(a)}</button>`).join('');
+  const answers=q.a.map((a,i)=>`<button type="button" class="answer-btn ${sel.includes(i)?'selected':''}" aria-pressed="${sel.includes(i)}" onclick="examPick(${q.id},${i})"><span class="answer-letter">${String.fromCharCode(65+i)}</span>${ansHTML(q,i,a)}</button>`).join('');
   const answered=Object.keys(exam.picks).filter(k=>asArr(exam.picks[k]).length).length;
-  el('exam-box').innerHTML=`<div class="score-display"><span>Въпрос ${exam.i+1} / ${exam.qs.length} · Отговорени ${answered}</span><span>Остава: <strong id="exam-time" aria-live="off">--:--</strong></span></div><div class="progress-track"><span style="width:${answered/exam.qs.length*100}%"></span></div><div class="question-card"><div class="question-head"><span class="question-number">${esc(TYPES[q.t])}</span><span class="tag-row"><span class="question-tag multi">${ansSet(q).length} ${ansSet(q).length>1?'верни':'верен'} · ${qPts(q)} т.</span></span></div>${q.img?`<div class="question-image">${q.img}</div><p class="diagram-note">Илюстративна схема — не официален образец.</p>`:''}<div class="question-text">${esc(q.q)}</div>${multi?'<p class="muted">Отбележи всички верни. Натисни пак, за да махнеш отметка.</p>':''}<div class="answers">${answers}</div></div><div class="nav-buttons"><button class="nav-btn btn-prev" onclick="examNav(-1)" ${exam.i===0?'disabled':''}>← Предишен</button><button class="nav-btn btn-next" onclick="${last?'requestFinishExam()':'examNav(1)'}">${last?'Предай теста ✓':'Следващ →'}</button></div><div class="inline-actions"><button class="nav-btn btn-quiet" onclick="requestFinishExam()">Предай сега</button><span class="muted">Тестът се пази, ако затвориш приложението — продължаваш оттам.</span></div>`;
+  el('exam-box').innerHTML=`<div class="score-display"><span>Въпрос ${exam.i+1} / ${exam.qs.length} · Отговорени ${answered}</span><span>Остава: <strong id="exam-time" aria-live="off">--:--</strong></span></div><div class="progress-track"><span style="width:${answered/exam.qs.length*100}%"></span></div><div class="question-card"><div class="question-head"><span class="question-number">${esc(TYPES[q.t])}</span><span class="tag-row"><span class="question-tag multi">${ansSet(q).length} ${ansSet(q).length>1?'верни':'верен'} · ${qPts(q)} т.</span></span></div>${qImage(q)}<div class="question-text">${esc(q.q)}</div>${multi?'<p class="muted">Отбележи всички верни. Натисни пак, за да махнеш отметка.</p>':''}<div class="answers">${answers}</div></div><div class="nav-buttons"><button class="nav-btn btn-prev" onclick="examNav(-1)" ${exam.i===0?'disabled':''}>← Предишен</button><button class="nav-btn btn-next" onclick="${last?'requestFinishExam()':'examNav(1)'}">${last?'Предай теста ✓':'Следващ →'}</button></div><div class="inline-actions"><button class="nav-btn btn-quiet" onclick="requestFinishExam()">Предай сега</button><span class="muted">Тестът се пази, ако затвориш приложението — продължаваш оттам.</span></div>`;
   examTick();
 }
 function examPick(id,i){
@@ -173,23 +202,23 @@ function finishExam(timedOut=false){
     if(isRight(q,p)){ok++;got+=qPts(q);registerAnswer(id,true,'exam');}else{wrong.push({q,p});registerAnswer(id,false,'exam');}});
   const n=cur.qs.length,pct=Math.round(ok/n*100),pts=total?Math.round(got/total*EXAM_MAX):0,passed=pts>=EXAM_PASS;
   S.exams.push({d:Date.now(),ok,n,pct,pts,version:3});save();
-  el('exam-box').innerHTML=`<div class="section final-score"><span class="kicker">${timedOut?'ВРЕМЕТО ИЗТЕЧЕ':'ТЕСТЪТ Е ПРЕДАДЕН'}</span><h2>${passed?'Над прага ✓':'Под прага'}</h2><div class="percentage">${pts} / ${EXAM_MAX} т.</div><p>${ok} верни от ${n} (${pct}%) · праг ${EXAM_PASS} т. Точките са приблизителни — учебна банка, не официалната.</p><button class="restart-btn" onclick="startExam()">Нов тест ↗</button> <button class="nav-btn btn-quiet" onclick="renderExamHome()">Към началото</button></div>${wrong.length?`<div class="section-heading"><div><h2>За преговор: ${wrong.length}</h2><p>Грешните и пропуснатите въпроси са добавени в „Преговор“.</p></div></div>${wrong.map(({q,p})=>qCard(q,'review',p===undefined?[]:p)).join('')}`:`<div class="section">Всички отговори са правилни.</div>`}`;
+  el('exam-box').innerHTML=`<div class="section final-score"><span class="kicker">${timedOut?'ВРЕМЕТО ИЗТЕЧЕ':'ТЕСТЪТ Е ПРЕДАДЕН'}</span><h2>${passed?'Над прага ✓':'Под прага'}</h2><div class="percentage">${pts} / ${EXAM_MAX} т.</div><p>${ok} верни от ${n} (${pct}%) · праг ${EXAM_PASS} т. Въпросите са от официалния масив; изпитът в ИААА може да ги подреди различно.</p><button class="restart-btn" onclick="startExam()">Нов тест ↗</button> <button class="nav-btn btn-quiet" onclick="renderExamHome()">Към началото</button></div>${wrong.length?`<div class="section-heading"><div><h2>За преговор: ${wrong.length}</h2><p>Грешните и пропуснатите въпроси са добавени в „Преговор“.</p></div></div>${wrong.map(({q,p})=>qCard(q,'review',p===undefined?[]:p)).join('')}`:`<div class="section">Всички отговори са правилни.</div>`}`;
   resultPending=mode!=='exam';
 }
 function resumeExam(){
   const c=S.cur;
-  if(!c||!Array.isArray(c.qs)||!c.qs.length||!c.qs.every(id=>byId(id))){if(c){delete S.cur;save();}return;}
+  if(!c||!Array.isArray(c.qs)||!c.qs.length||!c.qs.every(id=>byId(id)&&isOff(byId(id)))){if(c){delete S.cur;save();}return;}
   exam={qs:c.qs,picks:c.picks&&typeof c.picks==='object'?c.picks:{},i:Math.min(Math.max(0,Number(c.i)||0),c.qs.length-1),end:Number(c.end)||0};
   if(exam.end<=Date.now())finishExam(true);else startTimer();
 }
 
 // ---------- ПРЕГОВОР (интервали 1 → 3 → 7 → 14 дни) ----------
 const isDue=(r,now)=>r&&(Number(r.bad)||0)>0&&(Number(r.box)||0)<MASTER&&(Number(r.due)||0)<=now;
-function dueList(){const now=Date.now();return QB.filter(q=>isDue(S.ans[q.id],now)).map(q=>q.id);}
+function dueList(){const now=Date.now();return ALL.filter(q=>isDue(S.ans[q.id],now)).map(q=>q.id);}
 function renderMistHome(){
   mist=dueList();mistIdx=0;mistAnswer=null;const now=Date.now();
-  const later=QB.filter(q=>{const r=S.ans[q.id];return r&&(Number(r.bad)||0)>0&&(Number(r.box)||0)<MASTER&&(Number(r.due)||0)>now;}).length;
-  const mastered=QB.filter(q=>(Number(S.ans[q.id]?.box)||0)>=MASTER).length;
+  const later=ALL.filter(q=>{const r=S.ans[q.id];return r&&(Number(r.bad)||0)>0&&(Number(r.box)||0)<MASTER&&(Number(r.due)||0)>now;}).length;
+  const mastered=ALL.filter(q=>(Number(S.ans[q.id]?.box)||0)>=MASTER).length;
   el('mist-box').innerHTML=`<div class="section"><span class="kicker">ПОВТОРЕНИЕ / 03</span><h2>Преговор с интервали</h2><p>Грешките се връщат: 1 → 3 → 7 → 14 дни. След пети пореден верен отговор въпросът е усвоен. При грешка започваш отначало.</p><div class="metric-grid"><div class="metric-card"><strong>${mist.length}</strong><span>За преговор сега</span></div><div class="metric-card"><strong>${later}</strong><span>Планирани по-късно</span></div><div class="metric-card"><strong>${mastered}</strong><span>Усвоени</span></div></div>${mist.length?'<button class="restart-btn" onclick="renderMistQ()">Започни преговор →</button>':'<p class="empty-state"><span class="empty-icon">✓</span>Няма въпроси за преговор в момента.</p>'}</div>`;
 }
 function renderMistQ(keep){
@@ -208,14 +237,14 @@ const CASES=[
  {title:'Две части на почивката',tag:'Прекъсвания',scene:'След първо управление водачът прави 15-минутно прекъсване. Колко минути трябва да е втората част на разделеното прекъсване?',opts:['15 минути','30 минути','20 минути'],c:1,ex:'Прекъсването от 45 минути може да се раздели на първа част най-малко 15 минути и втора поне 30 минути — в този ред.',art:'break'},
  {title:'Камион на автомагистрала',tag:'Скорости',scene:'За категория C на магистрала общият лимит е 90 km/h. Пътен знак ограничава скоростта до 60 km/h. Кой лимит трябва да спазиш?',opts:['90 km/h','80 km/h','60 km/h'],c:2,ex:'По-ниското ограничение, въведено с пътен знак, има предимство пред общия лимит.',art:'speed'},
  {title:'Работният ден се удължава',tag:'Време на управление',scene:'Тази седмица водачът вече е използвал два дни с 10 часа управление. Може ли да направи трети ден с 10 часа като обикновено удължение?',opts:['Да','Не'],c:1,ex:'Дневното управление може да се удължи до 10 часа не повече от два пъти в една седмица.',art:'week'},
- {title:'Проверка на тахографа',tag:'Тахограф',scene:'При пътна проверка се изискват данни за текущия ден и предишен период. Колко дни назад е основното правило за представяне на записи?',opts:['28 дни','56 дни','7 дни'],c:1,ex:'От 31.12.2024 г. по правилата на ЕС периодът е текущият ден и предходните 56 дни.',art:'record'},
+ {title:'Изпит срещу път: тахографът',tag:'Тахограф',scene:'На изпита питат: записи за текущия ден и предходните колко дни представяш при проверка? Кой отговор е верен в официалния масив на ИААА?',opts:['28 дни','56 дни','15 дни'],c:0,ex:'Масивът (01.12.2026) още очаква 28. По закона от 31.12.2024 реално носиш 56 — но на изпита отбележи 28.',art:'record'},
  {title:'Почивка в кабината',tag:'Седмична почивка',scene:'Водачът планира редовна седмична почивка от 45 часа. Може ли да я прекара в кабината като обичайно решение?',opts:['Да, ако има легло','Не, редовната седмична почивка не се ползва в превозното средство'],c:1,ex:'По Регламент (ЕО) 561/2006 редовната седмична почивка не може да се ползва в превозното средство. Дневната и намалената седмична — може, ако стои и има подходящо легло.',art:'break'}
 ];
 function caseDiagram(kind){
   if(kind==='week')return `<div class="timeline"><div>СЕДМИЦА 1<b>56 ч</b></div><div>СЕДМИЦА 2<b>?</b></div><div>ОБЩ ЛИМИТ<b>90 ч</b></div></div>`;
   if(kind==='break')return `<div class="timeline"><div>ЧАСТ 1<b>15 мин</b></div><div>ЧАСТ 2<b>?</b></div><div>ОБЩО<b>45 мин</b></div></div>`;
   if(kind==='speed')return `<div class="speed-lanes"><div><strong>90</strong><small>общо ограничение</small></div><div><strong>60</strong><small>пътен знак</small></div></div>`;
-  if(kind==='record')return `<div class="timeline"><div>ПРЕДХОДНИ<b>56 дни</b></div><div>СЕГА<b>Днес</b></div></div>`;
+  if(kind==='record')return `<div class="timeline"><div>ИЗПИТ<b>28 дни</b></div><div>ЗАКОН / ПЪТ<b>56 дни</b></div></div>`;
   return '';
 }
 function chooseCase(id,p){if(!CASES[id]||S.cases[id]!==undefined)return;S.cases[id]=p;save();renderCases();}
@@ -230,16 +259,18 @@ function renderCases(){
 
 // ---------- ПРОГРЕС ----------
 function renderStats(){
-  const answered=QB.filter(q=>{const r=S.ans[q.id];return r&&(r.ok||r.bad);}).length;
-  const mastered=QB.filter(q=>(Number(S.ans[q.id]?.box)||0)>=MASTER).length;
-  const tOk=QB.reduce((s,q)=>s+(Number(S.ans[q.id]?.ok)||0),0),tBad=QB.reduce((s,q)=>s+(Number(S.ans[q.id]?.bad)||0),0);
-  const acc=tOk+tBad?Math.round(tOk/(tOk+tBad)*100):0,unv=QB.filter(q=>q.u).length;
+  const seenQ=q=>{const r=S.ans[q.id];return r&&(r.ok||r.bad);};
+  const answered=QOFF.filter(seenQ).length;
+  const mastered=ALL.filter(q=>(Number(S.ans[q.id]?.box)||0)>=MASTER).length;
+  const tOk=ALL.reduce((s,q)=>s+(Number(S.ans[q.id]?.ok)||0),0),tBad=ALL.reduce((s,q)=>s+(Number(S.ans[q.id]?.bad)||0),0);
+  const acc=tOk+tBad?Math.round(tOk/(tOk+tBad)*100):0;
   const last=S.exams.filter(e=>e.pts!==undefined).slice(-3).map(e=>Number(e.pts));
-  const rows=Object.keys(TYPES).map(t=>{
-    const g=QB.filter(q=>q.t===t),seen=g.filter(q=>{const r=S.ans[q.id];return r&&(r.ok||r.bad);}).length,share=Math.round(seen/g.length*100);
-    return `<div class="stat-row"><span>${esc(SHORT[t])}</span><div class="stat-track" role="progressbar" aria-label="${esc(TYPES[t])}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${share}"><span style="width:${share}%"></span></div><span>${seen}/${g.length}</span></div>`;
-  }).join('');
-  el('stats-box').innerHTML=`<div class="section-heading"><div><span class="kicker">ТВОЯТА СТАТИСТИКА</span><h2>Виж как напредваш</h2><p>Покритието показва срещнатите въпроси. Точността отчита всички опити, не само последния.</p></div></div><div class="metric-grid"><div class="metric-card"><strong>${answered}/${QB.length}</strong><span>Упражнявани въпроси</span></div><div class="metric-card"><strong>${acc}%</strong><span>Верни от всички опити</span></div><div class="metric-card"><strong>${mastered}</strong><span>Усвоени (5 поредни верни)</span></div><div class="metric-card"><strong>${last.length?last.join(' · '):'—'}</strong><span>Последни тестове (т. от 66)</span></div></div><div class="section"><h2>Покритие по теми</h2>${rows}<p class="muted">${unv} въпроса са с ⚠ непотвърдени числа и не влизат в теста. Прогресът се пази в този браузър — ако изчистиш данните му, се губи.</p><button class="nav-btn btn-quiet" onclick="resetProgress()">Изтрий целия прогрес</button></div>`;
+  const row=t=>{
+    const base=isOff({t})?QOFF:QB,g=base.filter(q=>q.t===t),seen=g.filter(seenQ).length,share=g.length?Math.round(seen/g.length*100):0;
+    const okN=g.filter(q=>{const r=S.ans[q.id];return r&&(Number(r.box)||0)>0;}).length;
+    return `<div class="stat-row"><span>${esc(SHORT[t])}${DIST[t]?` <small class="muted">${DIST[t]} в изпита</small>`:''}</span><div class="stat-track" role="progressbar" aria-label="${esc(TYPES[t])}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${share}"><span style="width:${share}%"></span></div><span>${seen}/${g.length}${seen?` · ✓${okN}`:''}</span></div>`;
+  };
+  el('stats-box').innerHTML=`<div class="section-heading"><div><span class="kicker">ТВОЯТА СТАТИСТИКА</span><h2>Виж как напредваш</h2><p>Покритието показва срещнатите въпроси; ✓ са тези, на които последният ти отговор е верен.</p></div></div><div class="metric-grid"><div class="metric-card"><strong>${answered}/${QOFF.length}</strong><span>Официални въпроси упражнени</span></div><div class="metric-card"><strong>${acc}%</strong><span>Верни от всички опити</span></div><div class="metric-card"><strong>${mastered}</strong><span>Усвоени (5 поредни верни)</span></div><div class="metric-card"><strong>${last.length?last.join(' · '):'—'}</strong><span>Последни тестове (т. от 66, праг 57)</span></div></div><div class="section"><h2>Официален масив по раздели</h2>${Object.keys(OFF).map(row).join('')}<h2>Учебни CCAT</h2>${Object.keys(OWN).map(row).join('')}<p class="muted">Прогресът се пази в този браузър — ако изчистиш данните му, се губи.</p><button class="nav-btn btn-quiet" onclick="resetProgress()">Изтрий целия прогрес</button></div>`;
 }
 function resetProgress(){
   if(!confirm('Да изтрия ли всички резултати, преговори, казуси и история на изпити от този браузър?'))return;
@@ -253,8 +284,8 @@ function enhanceHandbook(){
   el('handbook').insertAdjacentHTML('afterbegin',`<div class="section"><span class="kicker">ВИЗУАЛНА ПАМЕТ</span><h2>Числата в движение</h2><p>Схеми, които свързват числото с решението. Часове, минути, дни и km/h не са взаимозаменяеми.</p><h3>Управление и прекъсвания</h3><div class="timeline"><div>УПРАВЛЕНИЕ<b>4,5 ч</b></div><div>ПРЕКЪСВАНЕ<b>45 мин</b></div><div>РАЗДЕЛЕНО<b>15 + 30</b></div></div><h3>Скорост за C / CE — от 07.09.2025</h3><div class="speed-lanes"><div><strong>50</strong><small>населено място</small></div><div><strong>80</strong><small>извън населено място</small></div><div><strong>90</strong><small>автомагистрала</small></div><div><strong>90</strong><small>скоростен път</small></div></div><p class="diagram-note">Пътните знаци и специалните ограничения имат предимство.</p></div>`);
 }
 window.addEventListener('load',()=>{
-  enhanceHandbook();el('qcount').textContent=QB.length;
-  el('train-filters').innerHTML=`<button class="filter-btn active" onclick="setFilter('all',this)">Всички (${QB.length})</button>`+Object.keys(TYPES).map(t=>`<button class="filter-btn" onclick="setFilter('${t}',this)">${esc(SHORT[t])} (${QB.filter(q=>q.t===t).length})</button>`).join('');
+  enhanceHandbook();el('qcount').textContent=QOFF.length+QB.length;
+  renderFilters();
   document.querySelectorAll('.mode-btn').forEach(b=>b.addEventListener('click',()=>switchMode(b.dataset.mode)));
   el('train-prev').addEventListener('click',()=>trNav(-1));el('train-next').addEventListener('click',()=>trNav(1));
   el('recall-toggle').addEventListener('change',renderTrain);
