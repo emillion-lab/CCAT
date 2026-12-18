@@ -6,7 +6,7 @@ const HANDBOOK = `
   <div class="signs-grid">
     <div class="speed-card"><div class="speed-number">9 / 9</div><div class="sign-title">9ч кормуване дневно ↔ 9ч намалена дневна почивка</div></div>
     <div class="speed-card"><div class="speed-number">45 / 45</div><div class="sign-title">45 МИН прекъсване ↔ 45 ЧАСА седмична почивка</div></div>
-    <div class="speed-card"><div class="speed-number">56 / 56</div><div class="sign-title">56 ЧАСА управление/седмица ↔ 56 ДНИ тахо записи</div></div>
+    <div class="speed-card"><div class="speed-number">56 / 56</div><div class="sign-title">56 ЧАСА управление/седмица ↔ 56 ДНИ тахо записи по закона (⚠ на изпита: 28!)</div></div>
     <div class="speed-card"><div class="speed-number">90 / 90</div><div class="sign-title">90 ЧАСА за 2 седмици ↔ 90 KM/H макс за камион</div></div>
   </div>
   <div class="mnemonic-box">💡 Бонус тройка: 3× намалена дневна почивка △ | компенсация до 3-тата седмица 🥉 | 3 = бронз</div>
@@ -20,7 +20,7 @@ const HANDBOOK = `
   <table class="table">
     <tr><th>Категория</th><th>Населено</th><th>Извън</th><th>Магистрала</th><th>Скоростен</th></tr>
     <tr><td><strong style="color:#10b981">C и CE</strong> 🚛</td><td>50</td><td><strong>80</strong></td><td><strong>90</strong></td><td><strong>90</strong></td></tr>
-    <tr><td>C1 и C1E (до 7.5т) ⚠ непроверено</td><td>50</td><td>80</td><td>100?</td><td>100?</td></tr>
+    <tr><td>C1 и C1E (до 7.5т)</td><td>50</td><td>80</td><td>100</td><td>100</td></tr>
     <tr><td>B (за сравнение)</td><td>50</td><td>90</td><td>140</td><td>120</td></tr>
   </table>
   <div class="mnemonic-box">💡 C/CE: <strong>50-80-90-90</strong> — "осем преди двете деветки". СЕ = <strong>С</strong>коростен = <strong>Е</strong>днакво с магистралата.</div>
@@ -50,7 +50,7 @@ const HANDBOOK = `
   <h2>📟 Тахограф</h2>
   <table class="table">
     <tr><th>Правило</th><th>Стойност</th><th>💡</th></tr>
-    <tr><td>Записи при проверка</td><td><strong>текущ ден + 56 дни</strong></td><td>от 31.12.2024 (беше 28!)</td></tr>
+    <tr><td>Записи при проверка</td><td><strong>закон: текущ ден + 56 дни</strong></td><td>⚠ НА ИЗПИТА: 28 — масивът на ИААА не е обновен</td></tr>
     <tr><td>Карта на водача</td><td><strong>5 години</strong></td><td>една ръка ✋; САМО лична</td></tr>
     <tr><td>Повредена карта</td><td><strong>заявление до 7 дни</strong></td><td>междувременно разпечатки</td></tr>
   </table>
@@ -63,7 +63,7 @@ const HANDBOOK = `
     <tr><td>Лиценз на Общността</td><td><strong>10 години</strong></td><td>десетилетие 🗓️</td></tr>
     <tr><td>Карта за квалификация</td><td><strong>5 години</strong></td><td>✋ + 35ч периодично обучение</td></tr>
     <tr><td>Карта за тахограф</td><td><strong>5 години</strong></td><td>също ✋</td></tr>
-    <tr><td>Психологическа годност ⚠</td><td><strong>?</strong></td><td>2022: само ПРОЕКТ за безсрочна (обществен превоз) — непотвърдено</td></tr>
+    <tr><td>Психологическа годност</td><td><strong>БЕЗСРОЧНА</strong></td><td>обществен превоз на товари — официален масив ИААА</td></tr>
   </table>
 </div>
 
