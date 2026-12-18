@@ -16,3 +16,5 @@
 .answer-img{display:block;max-width:100%;height:auto;max-height:120px;border-radius:6px}
 .note-box{margin:10px 0 0;padding:10px 12px;border-radius:9px;background:#fdecc8;color:#6a3d00;font-weight:600}
 .stat-row small{display:block;font-size:10px;font-weight:700}
+/* CCAT 3.6 — Manrope при lang="bg" включва „български“ форми (в като ß, т като m); връщаме стандартните */
+*{font-feature-settings:"locl" 0 !important}
